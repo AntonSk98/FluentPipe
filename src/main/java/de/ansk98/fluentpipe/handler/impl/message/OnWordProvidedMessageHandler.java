@@ -1,10 +1,9 @@
-package de.ansk98.fluentpipe.handler.impl.callback;
+package de.ansk98.fluentpipe.handler.impl.message;
 
 import de.ansk98.fluentpipe.config.AiPromptProperties;
-import de.ansk98.fluentpipe.handler.api.callback.CallbackContext;
-import de.ansk98.fluentpipe.handler.api.callback.StatefulCallbackHandler;
+import de.ansk98.fluentpipe.handler.api.message.MessageContext;
+import de.ansk98.fluentpipe.handler.api.message.TextMessageHandler;
 import de.ansk98.fluentpipe.service.api.AiClient;
-import de.ansk98.fluentpipe.service.api.ConversationContextService;
 import de.ansk98.fluentpipe.service.api.TelegramClient;
 import de.ansk98.fluentpipe.service.api.WordCardService;
 import de.ansk98.fluentpipe.service.api.commands.AddWordCommand;
@@ -16,12 +15,12 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
- * Callback when a new word is provided to be added to a word card.
+ * Analyzes a text message and adds it to the active word card.
  *
  * @author ansk98
  */
 @Component
-public class OnWordProvidedCallbackHandler extends StatefulCallbackHandler {
+public class OnWordProvidedMessageHandler implements TextMessageHandler {
 
     private final WordCardService wordCardService;
     private final AiClient aiClient;
@@ -31,18 +30,15 @@ public class OnWordProvidedCallbackHandler extends StatefulCallbackHandler {
     /**
      * Constructor.
      *
-     * @param conversationContextService See {@link ConversationContextService}
-     * @param wordCardService            See {@link WordCardService}
-     * @param aiClient                   See {@link AiClient}
-     * @param aiPromptProperties         See {@link AiPromptProperties}
-     * @param telegramClient             See {@link TelegramClient}
+     * @param wordCardService     See {@link WordCardService}
+     * @param aiClient            See {@link AiClient}
+     * @param aiPromptProperties See {@link AiPromptProperties}
+     * @param telegramClient     See {@link TelegramClient}
      */
-    protected OnWordProvidedCallbackHandler(ConversationContextService conversationContextService,
-                                            WordCardService wordCardService,
-                                            AiClient aiClient,
-                                            AiPromptProperties aiPromptProperties,
-                                            TelegramClient telegramClient) {
-        super(conversationContextService);
+    public OnWordProvidedMessageHandler(WordCardService wordCardService,
+                                        AiClient aiClient,
+                                        AiPromptProperties aiPromptProperties,
+                                        TelegramClient telegramClient) {
         this.wordCardService = wordCardService;
         this.aiClient = aiClient;
         this.aiPromptProperties = aiPromptProperties;
@@ -50,10 +46,10 @@ public class OnWordProvidedCallbackHandler extends StatefulCallbackHandler {
     }
 
     @Override
-    public void handleStateful(CallbackContext context) {
+    public void handle(MessageContext context) {
         AnalyzedWordDto analyzedWord = aiClient.execute(
                 aiPromptProperties.prompts().analyzeWord(),
-                Map.of("INPUT_WORD", context.input()),
+                Map.of("INPUT_WORD", context.text()),
                 AnalyzedWordDto.class);
 
         AddWordCommand addWordCommand = new AddWordCommand(
@@ -68,10 +64,5 @@ public class OnWordProvidedCallbackHandler extends StatefulCallbackHandler {
         WordDto addedWord = wordCardService.addWordToCard(addWordCommand);
 
         telegramClient.sendMessageWithJsonPayload(new SendMessageCommand(context.channelId(), "Zack, im Wortschatz gelandet! ⚡", addedWord));
-    }
-
-    @Override
-    public String supportedCallbackKey() {
-        return "/on_word_provided";
     }
 }

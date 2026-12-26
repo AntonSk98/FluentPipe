@@ -1,22 +1,25 @@
 package de.ansk98.fluentpipe.repository;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import de.ansk98.fluentpipe.domain.ConversationState;
 import org.springframework.stereotype.Repository;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.time.Duration;
 
 /**
- * In-memory store to keep track of ongoing commands for users.
+ * In-memory cache to keep track of ongoing commands for users.
  * Some commands require interaction with a user—for example, adding a new word requires first prompting the user to provide it.
- * Once provided, the input must be matched to the active command context.
+ * Active commands expire after one minute so abandoned interactions do not linger.
  *
  * @author ansk98
  */
 @Repository
 public class ConversationStateStore {
 
-    private final Map<String, String> ownerIdToActiveCommandMap = new ConcurrentHashMap<>();
+    private final Cache<String, String> activeCommands = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofMinutes(1))
+            .build();
 
     /**
      * Marks a command as ongoing.
@@ -24,7 +27,7 @@ public class ConversationStateStore {
      * @param conversationState conversation state
      */
     public void markAsOngoingCommand(ConversationState conversationState) {
-        ownerIdToActiveCommandMap.put(conversationState.ownerId(), conversationState.command());
+        activeCommands.put(conversationState.ownerId(), conversationState.command());
     }
 
     /**
@@ -34,7 +37,7 @@ public class ConversationStateStore {
      * @return true if there exists an ongoing command
      */
     public boolean hasActiveCommand(String ownerId) {
-        return ownerIdToActiveCommandMap.containsKey(ownerId);
+        return activeCommands.getIfPresent(ownerId) != null;
     }
 
     /**
@@ -45,8 +48,9 @@ public class ConversationStateStore {
      * @throws IllegalStateException if there is no active command for a given user
      */
     public String requireActiveCommand(String ownerId) {
-        if (hasActiveCommand(ownerId)) {
-            return ownerIdToActiveCommandMap.get(ownerId);
+        String activeCommand = activeCommands.getIfPresent(ownerId);
+        if (activeCommand != null) {
+            return activeCommand;
         }
 
         throw new IllegalStateException("No active command for a user " + ownerId);
@@ -58,6 +62,6 @@ public class ConversationStateStore {
      * @param ownerId owner id
      */
     public void finishCommand(String ownerId) {
-        ownerIdToActiveCommandMap.remove(ownerId);
+        activeCommands.invalidate(ownerId);
     }
 }

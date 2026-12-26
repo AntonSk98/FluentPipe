@@ -45,7 +45,8 @@ You (Telegram) ──> FluentPipe ──> AI analysis ──> card images ──
                         └────────> curated RSS news ──> formatted posts
 ```
 
-The bot listens for commands from its owner. Words are analyzed by an LLM, rendered through an
+The bot listens for commands and words sent by its owner. Each regular text message is analyzed as a
+word or short phrase and added to the active card. Words are analyzed by an LLM, rendered through an
 HTML-to-PDF-to-image pipeline. Scheduled jobs publish cards without
 any interaction, while the RSS side polls configured feeds and posts new articles with a link back
 to the source.
@@ -56,7 +57,8 @@ Only the configured owner can interact with the bot; everyone else is ignored.
 
 | Command | What happens |
 | --- | --- |
-| `/add_term` | Asks for a word or short phrase, analyzes it and adds it to your active card. |
+| `/cancel` | Cancels a pending interaction without changing your word card. |
+| Send a word or short phrase | Analyzes it and adds it to your active card. |
 | `/remove_term` | Shows the current card and asks which entry to delete. |
 | `/active_word_card` | Prints the active card as text. |
 | `/preview_word_card` | Renders the active card and posts the images, without publishing. |

@@ -77,8 +77,7 @@ telegram:
   owner-id: "${TELEGRAM_OWNER_ID}"
 
 commands:
-  - command: /add_term
-    callback: /on_word_provided
+  - command: /cancel
   - command: /active_word_card
   - command: /remove_term
     callback: /on_term_selected_for_removal

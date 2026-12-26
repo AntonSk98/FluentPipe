@@ -3,6 +3,7 @@ package de.ansk98.fluentpipe.telegram;
 import de.ansk98.fluentpipe.handler.api.callback.CallbackContext;
 import de.ansk98.fluentpipe.handler.api.command.Command;
 import de.ansk98.fluentpipe.handler.api.filter.InteractionContext;
+import de.ansk98.fluentpipe.handler.api.message.MessageContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -65,5 +66,17 @@ public class TelegramMapper {
                     LOGGER.error("Cannot extract callback context from {}", payload);
                     return new IllegalStateException("Cannot extract callback context from " + payload);
                 });
+    }
+
+    /**
+     * Extracts user, chat, and text metadata from an update.
+     *
+     * @param update the raw Telegram update
+     * @return the mapped message context
+     */
+    public MessageContext toMessageContext(Update update) {
+        return Optional.ofNullable(update.getMessage())
+                .map(message -> new MessageContext(TelegramUtils.userId(update), TelegramUtils.chatId(update), message.getText()))
+                .orElseThrow(() -> new IllegalStateException("Update contains no message"));
     }
 }

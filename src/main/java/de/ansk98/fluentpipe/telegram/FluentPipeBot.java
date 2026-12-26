@@ -3,6 +3,7 @@ package de.ansk98.fluentpipe.telegram;
 import de.ansk98.fluentpipe.handler.api.callback.CallbackHandler;
 import de.ansk98.fluentpipe.handler.api.command.CommandHandler;
 import de.ansk98.fluentpipe.handler.api.filter.InteractionFilter;
+import de.ansk98.fluentpipe.handler.api.message.TextMessageHandler;
 import de.ansk98.fluentpipe.service.api.ConversationContextService;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.longpolling.util.DefaultLongPollingUpdateConsumer;
@@ -30,6 +31,7 @@ class FluentPipeBot extends DefaultLongPollingUpdateConsumer {
     private final Map<String, CallbackHandler> callbackHandlers;
     private final Collection<InteractionFilter> interactionFilters;
     private final ConversationContextService conversationContextService;
+    private final TextMessageHandler textMessageHandler;
 
 
     /**
@@ -41,15 +43,18 @@ class FluentPipeBot extends DefaultLongPollingUpdateConsumer {
      * @param callbackHandlers           collection of registered callback handlers
      * @param interactionFilters         collection of filters to evaluate incoming interaction permissions
      * @param commandHandlers            collection of registered command handlers
+     * @param textMessageHandler         handler for text messages outside an active conversation
      */
     FluentPipeBot(
             TelegramMapper telegramMapper,
             ConversationContextService conversationContextService,
             Collection<CallbackHandler> callbackHandlers,
             Collection<InteractionFilter> interactionFilters,
-            Collection<CommandHandler> commandHandlers) {
+            Collection<CommandHandler> commandHandlers,
+            TextMessageHandler textMessageHandler) {
         this.telegramMapper = telegramMapper;
         this.conversationContextService = conversationContextService;
+        this.textMessageHandler = textMessageHandler;
 
         this.interactionFilters = interactionFilters;
 
@@ -82,12 +87,18 @@ class FluentPipeBot extends DefaultLongPollingUpdateConsumer {
             return;
         }
 
+        if (update == null || !update.hasMessage() || !update.getMessage().hasText()) {
+            return;
+        }
 
         if (conversationContextService.hasActiveCommand(TelegramUtils.userId(update))) {
             String commandCallback = conversationContextService.fetchCallbackForActiveCommand(TelegramUtils.userId(update)).orElseThrow();
             Optional.ofNullable(callbackHandlers.get(commandCallback))
                     .orElseThrow(() -> new IllegalStateException("Unknown callback handler"))
                     .handle(telegramMapper.toCallbackContext(update));
+            return;
         }
+
+        textMessageHandler.handle(telegramMapper.toMessageContext(update));
     }
 }
