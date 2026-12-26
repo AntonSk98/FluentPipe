@@ -116,6 +116,7 @@ volumes:
 Build the image locally instead of pulling it:
 
 ```bash
+./gradlew bootJar
 docker build -t fluentpipe:latest .
 ```
 

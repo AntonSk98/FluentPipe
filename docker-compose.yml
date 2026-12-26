@@ -1,4 +1,4 @@
-# To build the image locally: docker build -t fluentpipe:latest .
+# Build the image locally with: ./gradlew bootJar && docker build -t fluentpipe:latest .
 services:
   fluentpipe:
     image: fluentpipe:latest
