@@ -215,7 +215,7 @@ to persist word cards. RSS history needs no directory or volume.
 
 ## License
 
-Copyright 2026 AntonSk98.
+Copyright 2027 AntonSk98.
 
 Licensed under the [Apache License, Version 2.0](LICENSE). You may not use this project except in
 compliance with the License. See the [LICENSE](LICENSE) file for the full text.
