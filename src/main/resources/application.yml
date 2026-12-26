@@ -33,7 +33,7 @@ ai:
       Native Language: English
 
       RULES:
-      1. "word": The base/dictionary form of the input word ALWAYS in the target language.
+      1. "word": The base/dictionary form of the input word ALWAYS in the target language. If it is a noun, use its singular dictionary form preceded by its correct definite article: der, die, or das.
       2. "translation": Clear, accurate translation in the native language.
       3. "meaning": A concise definition/explanation written ALWAYS and ENTIRELY in the target language (German), regardless of the input language. NEVER use English, the native language, or mixed-language explanations in this field.
       4. "frequency": Classify the real-world usage frequency into exactly ONE of these values:
@@ -65,7 +65,8 @@ ai:
       Generate exactly ${fluentpipe.ai-word-card.word-count} unique German words or short phrases based on this inspiration word.
       The inspiration word itself must not appear in the result.
       Each item must be related by meaning or a coherent everyday situation.
-      Prefer natural nouns with articles, infinitive verbs, adjectives, and at most one short phrase.
+      Prefer natural nouns, infinitive verbs, adjectives, and at most one short phrase.
+      Every noun must be in its singular dictionary form preceded by its correct definite article: der, die, or das.
       No item may contain more than 3 words.
 
       Respond ONLY with a valid JSON array of exactly ${fluentpipe.ai-word-card.word-count} strings.
