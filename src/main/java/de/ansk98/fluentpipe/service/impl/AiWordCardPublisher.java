@@ -6,14 +6,12 @@ import de.ansk98.fluentpipe.domain.WordCard;
 import de.ansk98.fluentpipe.repository.GeneratedWordCardRepository;
 import de.ansk98.fluentpipe.repository.WordCardRepository;
 import de.ansk98.fluentpipe.repository.WordRepository;
-import de.ansk98.fluentpipe.service.api.AiClient;
 import de.ansk98.fluentpipe.service.api.TelegramClient;
 import de.ansk98.fluentpipe.service.api.WordCardService;
 import de.ansk98.fluentpipe.service.api.commands.AddWordCommand;
 import de.ansk98.fluentpipe.service.api.commands.FetchActiveWordCardCommand;
-import de.ansk98.fluentpipe.service.api.commands.PublishWordCardWithAudioCommand;
+import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.dto.AnalyzedWordDto;
-import de.ansk98.fluentpipe.service.api.dto.WordDto;
 import de.ansk98.fluentpipe.service.impl.pipe.WordCardImages;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +23,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
 
 /**
  * Generates and publishes AI word cards using a random existing words as inspiration.
@@ -40,7 +37,6 @@ public class AiWordCardPublisher {
 
     private static final String AI_OWNER_ID = "ai";
 
-    private final AiClient aiClient;
     private final AiWordCardGenerator aiWordCardGenerator;
     private final TelegramClient telegramClient;
     private final WordCardService wordCardService;
@@ -53,7 +49,6 @@ public class AiWordCardPublisher {
     /**
      * Constructor.
      *
-     * @param aiClient           See {@link AiClient}
      * @param aiWordCardGenerator See {@link AiWordCardGenerator}
      * @param telegramClient     See {@link TelegramClient}
      * @param wordCardService    See {@link WordCardService}
@@ -62,15 +57,13 @@ public class AiWordCardPublisher {
      * @param wordCardRepository See {@link WordCardRepository}
      * @param generatedWordCardRepository See {@link GeneratedWordCardRepository}
      */
-    public AiWordCardPublisher(AiClient aiClient,
-                               AiWordCardGenerator aiWordCardGenerator,
+    public AiWordCardPublisher(AiWordCardGenerator aiWordCardGenerator,
                                TelegramClient telegramClient,
                                WordCardService wordCardService,
                                WordCardRenderer wordCardRenderer,
                                WordRepository wordRepository,
                                WordCardRepository wordCardRepository,
                                GeneratedWordCardRepository generatedWordCardRepository) {
-        this.aiClient = aiClient;
         this.aiWordCardGenerator = aiWordCardGenerator;
         this.telegramClient = telegramClient;
         this.wordCardService = wordCardService;
@@ -111,9 +104,7 @@ public class AiWordCardPublisher {
         var aiGeneratedWordCard = wordCardService.fetchActiveWordCard(new FetchActiveWordCardCommand(AI_OWNER_ID));
 
         WordCardImages wordCardImages = wordCardRenderer.renderWordCardAsImages(aiGeneratedWordCard);
-        byte[] wordCardAudio = aiClient.synthesizeWordCardAudio(aiGeneratedWordCard.words().stream().map(WordDto::word).collect(Collectors.toList()));
-
-        telegramClient.publishWordCardWithAudio(new PublishWordCardWithAudioCommand(groupChannelId, "#WortschatzDesTages#KI-Edition", wordCardAudio, wordCardImages.images()));
+        telegramClient.sendImagesWithCaption(new SendImagesWithCaptionCommand(groupChannelId, "#WortschatzDesTages#KI-Edition", wordCardImages.images()));
 
         WordCard wordCard = wordCardRepository.findByOwnerIdAndPublishedFalse(AI_OWNER_ID)
                 .orElseThrow(() -> new IllegalStateException("AI word card was not found after generation"));

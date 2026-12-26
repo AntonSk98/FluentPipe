@@ -18,12 +18,7 @@ fluentpipe:
     word-count: 7
 
 spring.ai.openai.api-key: ${SPRING_AI_OPENAI_API_KEY}
-spring.ai.openai.chat.model: gpt-5.6-luna
-spring.ai.openai.audio.speech.options.model: gpt-4o-mini-tts
-spring.ai.openai.audio.speech.options.voice: nova
-spring.ai.openai.audio.speech.options.response-format: wav
-spring.ai.openai.audio.speech.options.speed: 1
-spring.ai.openai.audio.speech.instructions: You are a native German speaker. Speak in standard German with accurate German accent and pronunciation. Keep one second pause between each word separated by comma, this is crucial.
+spring.ai.openai.chat.model: gpt-6-luna
 
 ai:
   prompts:

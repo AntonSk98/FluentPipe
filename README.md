@@ -3,9 +3,8 @@
 **A Telegram bot that turns vocabulary into a daily German-learning ritual.**
 
 FluentPipe is your personal language-learning publisher. It picks a topic, builds a themed
-vocabulary card, explains every word, turns the card into shareable images, narrates it with
-natural-sounding audio, and posts the whole package into your Telegram channel, automatically or
-whenever you feel like publishing.
+vocabulary card, explains every word, turns the card into shareable images, and posts them into
+your Telegram channel, automatically or whenever you feel like publishing.
 
 No spreadsheets, no copy-pasting, no "I'll do it later". Just open Telegram and learn.
 
@@ -24,7 +23,6 @@ where FluentPipe publishes its cards every day.
   usage-frequency rating and an example sentence in context, not just a bare word list.
 - **Beautiful output, not plain text.** Cards are rendered as polished images that look great on
   mobile and can be forwarded or saved by your audience.
-- **Audio included.** Every card is spoken out loud, so you can learn on the go, hands-free.
 - **Fully automated.** The bot publishes on its own schedule, so consistency happens even on busy
   days.
 - **Curate your own cards.** Add, remove, preview and publish vocabulary through simple bot
@@ -42,13 +40,13 @@ one project.
 ## How it works
 
 ```text
-You (Telegram) ──> FluentPipe ──> AI analysis ──> card images + spoken audio ──> your channel
+You (Telegram) ──> FluentPipe ──> AI analysis ──> card images ──> your channel
                         │
                         └────────> curated RSS news ──> formatted posts
 ```
 
 The bot listens for commands from its owner. Words are analyzed by an LLM, rendered through an
-HTML-to-PDF-to-image pipeline, and voiced with text-to-speech. Scheduled jobs publish cards without
+HTML-to-PDF-to-image pipeline. Scheduled jobs publish cards without
 any interaction, while the RSS side polls configured feeds and posts new articles with a link back
 to the source.
 
@@ -62,7 +60,7 @@ Only the configured owner can interact with the bot; everyone else is ignored.
 | `/remove_term` | Shows the current card and asks which entry to delete. |
 | `/active_word_card` | Prints the active card as text. |
 | `/preview_word_card` | Renders the active card and posts the images, without publishing. |
-| `/publish_word_card` | Asks for confirmation, then publishes the card (images + audio) to your channel and marks it as published. |
+| `/publish_word_card` | Asks for confirmation, then publishes the card images to your channel and marks it as published. |
 | `/purge_word_card` | Deletes the active, unpublished card. |
 
 New flows are declared in configuration rather than hard-coded into the dispatcher, so the command
@@ -160,7 +158,7 @@ Required values come from the environment; there are no production defaults.
 | Variable | Purpose |
 | --- | --- |
 | `SPRING_DATASOURCE_URL` | Database connection (SQLite) |
-| `SPRING_AI_OPENAI_API_KEY` | OpenAI key for chat and speech |
+| `SPRING_AI_OPENAI_API_KEY` | OpenAI key for chat |
 | `TELEGRAM_BOT_TOKEN` | Bot token from BotFather |
 | `TELEGRAM_CHANNEL_ID` | Channel that receives cards |
 | `TELEGRAM_OWNER_ID` | Numeric id of the only user allowed to command the bot |
@@ -186,7 +184,6 @@ content share the same clock regardless of the container's default UTC.
 - **Telegram Bots long polling** for updates and publishing
 - **SQLite + Spring Data JPA + Flyway** for word cards and schema migrations
 - **Thymeleaf + openhtmltopdf + PDFBox** to render HTML to PDF to PNG images
-- **Text-to-speech** to generate the card audio
 - **Docker multi-stage build** with a slim JRE runtime, non-root user and a persistent `/data` volume
 
 Exact dependency versions are declared in `build.gradle`.
@@ -196,7 +193,7 @@ src/main/java/de/ansk98/fluentpipe
 ├── config/        configuration properties, template engine
 ├── domain/        JPA entities
 ├── handler/       command/callback SPI, implementations, access filter
-├── openai/        AI chat and speech adapter
+├── openai/        AI chat adapter
 ├── repository/    Spring Data repositories
 ├── service/       word card service, renderer, RSS bootstrap, document pipes
 ├── telegram/      long-polling bot, client, mapping utilities

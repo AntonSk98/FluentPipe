@@ -1,6 +1,5 @@
 package de.ansk98.fluentpipe.service.api;
 
-import de.ansk98.fluentpipe.service.api.commands.PublishWordCardWithAudioCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendNewsFeedCommand;
@@ -34,13 +33,6 @@ public interface TelegramClient {
      * @param sendImagesWithCaptionCommand command
      */
     void sendImagesWithCaption(SendImagesWithCaptionCommand sendImagesWithCaptionCommand);
-
-    /**
-     * Sends a word card to a channel as images with a caption, plus an audio of the spoken words.
-     *
-     * @param publishWordCardWithAudioCommand command
-     */
-    void publishWordCardWithAudio(PublishWordCardWithAudioCommand publishWordCardWithAudioCommand);
 
     /**
      * Command to send news feed to a channel.
