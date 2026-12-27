@@ -50,15 +50,15 @@ ai:
 
       Before responding, verify that "word", "meaning", and "example" are entirely in the target language. Only "translation" and "exampleTranslation" use the native language. Rewrite any "meaning" that violates this rule before returning the JSON.
 
-      Respond ONLY with valid JSON matching this exact structure:
+      Respond ONLY with valid JSON, with no trailing commas. The following example illustrates the format; analyze the provided input rather than copying it:
         {
-          "word": "string",
-          "translation": "string",
-          "meaning": "string",
-          "frequency": "VERY_RARE | RARE | MODERATE | OFTEN | VERY_OFTEN",
-          "partOfSpeech": "NOUN | VERB | ADJECTIVE | ADVERB | OTHER",
-          "example": "string",
-          "exampleTranslation": "string"
+          "word": "das Haus",
+          "translation": "house",
+          "meaning": "Ein Gebäude, in dem Menschen wohnen.",
+          "frequency": "VERY_OFTEN",
+          "partOfSpeech": "NOUN",
+          "example": "Das Haus ist groß.",
+          "exampleTranslation": "The house is big."
         }
 
     ai-word-card: |
