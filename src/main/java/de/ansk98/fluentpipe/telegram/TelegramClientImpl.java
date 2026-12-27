@@ -5,6 +5,7 @@ import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendNewsFeedCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendQuizQuestionCommand;
+import de.ansk98.fluentpipe.service.api.commands.EditQuizAnswerCommand;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMediaGroup;
@@ -12,6 +13,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.api.objects.media.InputMedia;
 import org.telegram.telegrambots.meta.api.objects.media.InputMediaPhoto;
@@ -91,6 +93,27 @@ public class TelegramClientImpl implements TelegramClient {
             client.execute(request);
         } catch (TelegramApiException e) {
             throw new IllegalStateException("Failed to acknowledge inline callback", e);
+        }
+    }
+
+    @Override
+    public void editQuizAnswer(EditQuizAnswerCommand command) {
+        String text = escapeHtml(command.question())
+                + "\n\n✅ <b>" + escapeHtml(command.correctAnswer()) + "</b>";
+        if (command.detail() != null && !command.detail().isBlank()) {
+            text += "\n<i>" + escapeHtml(command.detail()) + "</i>";
+        }
+        EditMessageText request = EditMessageText.builder()
+                .chatId(command.channelId())
+                .messageId(command.messageId())
+                .text(text)
+                .parseMode("HTML")
+                .replyMarkup(InlineKeyboardMarkup.builder().keyboard(List.of()).build())
+                .build();
+        try {
+            client.execute(request);
+        } catch (TelegramApiException e) {
+            throw new IllegalStateException("Failed to edit quiz answer message", e);
         }
     }
 

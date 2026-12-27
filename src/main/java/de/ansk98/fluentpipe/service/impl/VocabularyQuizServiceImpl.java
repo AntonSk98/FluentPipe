@@ -10,6 +10,7 @@ import de.ansk98.fluentpipe.service.api.ConversationContextService;
 import de.ansk98.fluentpipe.service.api.LearningProgressService;
 import de.ansk98.fluentpipe.service.api.TelegramClient;
 import de.ansk98.fluentpipe.service.api.VocabularyQuizService;
+import de.ansk98.fluentpipe.service.api.commands.EditQuizAnswerCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.commands.UpdateLearningProgressCommand;
 import org.slf4j.Logger;
@@ -101,7 +102,7 @@ public class VocabularyQuizServiceImpl implements VocabularyQuizService {
     }
 
     /**
-     * Updates learning progress, acknowledges the answer, and removes its keyboard when possible.
+     * Updates learning progress, acknowledges the answer, and edits the question when possible.
      *
      * @param context inline callback
      * @param answer decoded answer
@@ -117,9 +118,14 @@ public class VocabularyQuizServiceImpl implements VocabularyQuizService {
                 + " Lernstand: " + level + "/" + WordLearningProgress.MAX_LEVEL;
         telegramClient.answerQuizCallback(context.callbackQueryId(), feedback);
         try {
-            telegramClient.removeQuizKeyboard(context.channelId(), context.messageId());
+            String question = answer.mode() == QuizMode.CONTEXT
+                    ? word.getExample() + "\n\nWas bedeutet „" + word.getWord() + "“?"
+                    : "Welches deutsche Wort bedeutet „" + word.getTranslation() + "“?";
+            telegramClient.editQuizAnswer(new EditQuizAnswerCommand(
+                    context.channelId(), context.messageId(), question, solution,
+                    answer.mode() == QuizMode.TRANSLATE ? word.getExample() : word.getMeaning()));
         } catch (IllegalStateException e) {
-            LOGGER.warn("Could not remove quiz buttons from message {}", context.messageId(), e);
+            LOGGER.warn("Could not edit answered quiz message {}", context.messageId(), e);
         }
     }
 
