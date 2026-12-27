@@ -58,6 +58,7 @@ public class OnWordProvidedMessageHandler implements TextMessageHandler {
                 analyzedWord.translation(),
                 analyzedWord.meaning(),
                 analyzedWord.frequency(),
+                analyzedWord.partOfSpeech(),
                 analyzedWord.example(),
                 analyzedWord.exampleTranslation());
 

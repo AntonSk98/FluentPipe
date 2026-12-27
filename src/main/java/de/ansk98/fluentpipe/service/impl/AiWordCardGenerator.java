@@ -82,8 +82,9 @@ public class AiWordCardGenerator {
                 aiPromptProperties.prompts().analyzeWord(),
                 Map.of("INPUT_WORD", word),
                 AnalyzedWordDto.class);
-        if (analyzedWord == null || analyzedWord.word() == null || analyzedWord.word().isBlank()) {
-            throw new InvalidGeneratedWordsException("AI returned an empty analyzed word");
+        if (analyzedWord == null || analyzedWord.word() == null || analyzedWord.word().isBlank()
+                || analyzedWord.partOfSpeech() == null) {
+            throw new InvalidGeneratedWordsException("AI returned an invalid analyzed word or part of speech");
         }
         return analyzedWord;
     }

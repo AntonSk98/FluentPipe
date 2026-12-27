@@ -97,6 +97,7 @@ public class AiWordCardPublisher {
                             analyzedWord.translation(),
                             analyzedWord.meaning(),
                             analyzedWord.frequency(),
+                            analyzedWord.partOfSpeech(),
                             analyzedWord.example(),
                             analyzedWord.exampleTranslation())
             );

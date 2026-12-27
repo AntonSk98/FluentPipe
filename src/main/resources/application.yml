@@ -46,6 +46,7 @@ ai:
                         - VERY_OFTEN
       5. "example": A natural, everyday example sentence in the target language using the word.
       6. "exampleTranslation": Accurate translation of the example sentence in the native language.
+      7. "partOfSpeech": Classify the German word in its intended meaning and example as exactly one of NOUN, VERB, ADJECTIVE, ADVERB, OTHER. Use OTHER for phrases and all other categories.
 
       Before responding, verify that "word", "meaning", and "example" are entirely in the target language. Only "translation" and "exampleTranslation" use the native language. Rewrite any "meaning" that violates this rule before returning the JSON.
 
@@ -55,6 +56,7 @@ ai:
           "translation": "string",
           "meaning": "string",
           "frequency": "VERY_RARE | RARE | MODERATE | OFTEN | VERY_OFTEN",
+          "partOfSpeech": "NOUN | VERB | ADJECTIVE | ADVERB | OTHER",
           "example": "string",
           "exampleTranslation": "string"
         }

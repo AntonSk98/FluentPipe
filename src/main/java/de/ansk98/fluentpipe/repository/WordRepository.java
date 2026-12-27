@@ -1,12 +1,15 @@
 package de.ansk98.fluentpipe.repository;
 
 import de.ansk98.fluentpipe.domain.QuizMode;
+import de.ansk98.fluentpipe.domain.PartOfSpeech;
 import de.ansk98.fluentpipe.domain.Word;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -76,16 +79,29 @@ public interface WordRepository extends JpaRepository<Word, UUID> {
      * Samples published words as distractors for a question.
      *
      * @param excludedWordId question word to exclude
-     * @param pageable       sample size
+     * @param partOfSpeech category to prefer
+     * @param pageable sample size
      * @return randomly ordered words
      */
     @Query("""
             select w from WordCard card join card.words w
             """ + PUBLISHED_QUIZ_WORD_FILTER + """
             and w.id <> :excludedWordId
-            order by function('random')
+            order by case when w.partOfSpeech = :partOfSpeech then 0 else 1 end, function('random')
             """)
-    List<Word> findRandomPublishedQuizWords(@Param("excludedWordId") UUID excludedWordId, Pageable pageable);
+    List<Word> findRandomPublishedQuizWords(@Param("excludedWordId") UUID excludedWordId,
+                                             @Param("partOfSpeech") PartOfSpeech partOfSpeech, Pageable pageable);
+
+    List<Word> findByPartOfSpeechIsNullOrderById(Pageable pageable);
+
+    long countByPartOfSpeechIsNull();
+
+    long countByPartOfSpeech(PartOfSpeech partOfSpeech);
+
+    @Modifying
+    @Transactional
+    @Query("update Word w set w.partOfSpeech = :partOfSpeech where w.id = :id and w.partOfSpeech is null")
+    int setPartOfSpeechIfMissing(@Param("id") UUID id, @Param("partOfSpeech") PartOfSpeech partOfSpeech);
 
     /**
      * Finds published-card words whose exact text has not been used as inspiration

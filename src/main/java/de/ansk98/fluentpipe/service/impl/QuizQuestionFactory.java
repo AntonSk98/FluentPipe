@@ -48,7 +48,7 @@ class QuizQuestionFactory {
 
         Word selectedWord = selectedWords.getFirst();
         List<Word> distractors = wordRepository.findRandomPublishedQuizWords(
-                selectedWord.getId(), PageRequest.of(0, OPTION_COUNT - 1));
+                selectedWord.getId(), selectedWord.getPartOfSpeech(), PageRequest.of(0, OPTION_COUNT - 1));
         if (distractors.size() < OPTION_COUNT - 1) {
             return Optional.empty();
         }

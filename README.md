@@ -39,7 +39,7 @@ Only the configured owner can interact with the bot; everyone else is ignored.
 
 Quizzes use your published cards and published AI-generated cards and need four words with examples.
 Pick A–D to keep going or `/cancel` to stop; sessions also end after one minute of inactivity or a
-restart.
+restart. Answers prefer words of the same part of speech, falling back to other types when needed.
 
 Each card entry has separate progress for each mode. Correct answers raise its level, mistakes lower
 it, and a daily job lowers it after every 30 days without practice, including time offline. A review
