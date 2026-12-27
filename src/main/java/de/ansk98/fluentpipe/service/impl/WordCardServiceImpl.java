@@ -39,7 +39,7 @@ public class WordCardServiceImpl implements WordCardService {
         WordCard card = fetchOrCreateNotPublishedWordCard(command.ownerId());
         Word word = card.findWord(command.word())
                 .orElseGet(() -> {
-                    Word newWord = Word.newWord(command.word(), command.translation(), command.meaning(), command.frequency(), command.example(), command.exampleTranslation());
+                    Word newWord = Word.newWord(command.word(), command.translation(), command.meaning(), command.frequency(), command.partOfSpeech(), command.example(), command.exampleTranslation());
                     card.addWord(newWord);
                     return newWord;
                 });

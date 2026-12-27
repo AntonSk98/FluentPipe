@@ -1,21 +1,20 @@
 package de.ansk98.fluentpipe.telegram;
 
 import de.ansk98.fluentpipe.service.api.TelegramClient;
-import de.ansk98.fluentpipe.service.api.commands.PublishWordCardWithAudioCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendNewsFeedCommand;
+import de.ansk98.fluentpipe.service.api.commands.SendQuizQuestionCommand;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import org.telegram.telegrambots.meta.api.methods.send.SendAudio;
 import org.telegram.telegrambots.meta.api.methods.send.SendMediaGroup;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
-import org.telegram.telegrambots.meta.api.objects.ReplyParameters;
 import org.telegram.telegrambots.meta.api.objects.media.InputMedia;
 import org.telegram.telegrambots.meta.api.objects.media.InputMediaPhoto;
-import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
@@ -59,6 +58,57 @@ public class TelegramClientImpl implements TelegramClient {
     }
 
     @Override
+    public void sendQuizQuestion(SendQuizQuestionCommand command) {
+        String questionText = command.question()
+                + "\n\nA. " + command.optionA().text()
+                + "\n\nB. " + command.optionB().text()
+                + "\n\nC. " + command.optionC().text()
+                + "\n\nD. " + command.optionD().text();
+        InlineKeyboardRow answerButtons = new InlineKeyboardRow(
+                createAnswerButton("A", command.optionA().callbackData()),
+                createAnswerButton("B", command.optionB().callbackData()),
+                createAnswerButton("C", command.optionC().callbackData()),
+                createAnswerButton("D", command.optionD().callbackData()));
+        InlineKeyboardMarkup answerKeyboard = InlineKeyboardMarkup.builder()
+                .keyboardRow(answerButtons)
+                .build();
+        SendMessage quizMessage = SendMessage.builder()
+                .chatId(command.channelId())
+                .text(questionText)
+                .replyMarkup(answerKeyboard)
+                .build();
+        execute(quizMessage);
+    }
+
+    @Override
+    public void answerQuizCallback(String callbackQueryId, String message) {
+        if (message == null) {
+            throw new IllegalStateException("Callback answer message must not be null");
+        }
+        AnswerCallbackQuery request = new AnswerCallbackQuery(callbackQueryId);
+        request.setText(message);
+        try {
+            client.execute(request);
+        } catch (TelegramApiException e) {
+            throw new IllegalStateException("Failed to acknowledge inline callback", e);
+        }
+    }
+
+    @Override
+    public void removeQuizKeyboard(String channelId, int messageId) {
+        EditMessageReplyMarkup request = EditMessageReplyMarkup.builder()
+                .chatId(channelId)
+                .messageId(messageId)
+                .replyMarkup(InlineKeyboardMarkup.builder().keyboard(List.of()).build())
+                .build();
+        try {
+            client.execute(request);
+        } catch (TelegramApiException e) {
+            throw new IllegalStateException("Failed to remove inline keyboard", e);
+        }
+    }
+
+    @Override
     public void sendMessageWithJsonPayload(SendMessageCommand sendMessageCommand) {
         String payload = OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(sendMessageCommand.payload());
         String htmlPayload = "<pre><code class=\"language-json\">" + escapeHtml(payload) + "</code></pre>";
@@ -70,15 +120,6 @@ public class TelegramClientImpl implements TelegramClient {
     @Override
     public void sendImagesWithCaption(SendImagesWithCaptionCommand command) {
         publishCardImages(command.channelId(), command.caption(), command.imageBinaries());
-    }
-
-    @Override
-    public void publishWordCardWithAudio(PublishWordCardWithAudioCommand command) {
-        Message parentMessage = publishCardImages(command.channelId(), command.caption(), command.imageBinaries());
-
-        if (parentMessage != null && command.audio() != null) {
-            publishAudioReply(command.channelId(), parentMessage.getMessageId(), command.audio());
-        }
     }
 
     @Override
@@ -114,16 +155,26 @@ public class TelegramClientImpl implements TelegramClient {
         }
     }
 
-    private Message publishCardImages(String channelId, String caption, List<byte[]> images) {
+    private void publishCardImages(String channelId, String caption, List<byte[]> images) {
         if (images.isEmpty()) {
-            return null;
+            return;
         }
-        return images.size() == 1
-                ? sendSinglePhoto(channelId, caption, images.getFirst())
-                : sendMediaGroups(channelId, caption, images);
+
+        if (images.size() == 1) {
+            sendSinglePhoto(channelId, caption, images.getFirst());
+        } else {
+            sendMediaGroups(channelId, caption, images);
+        }
     }
 
-    private Message sendSinglePhoto(String channelId, String caption, byte[] imageBytes) {
+    private static InlineKeyboardButton createAnswerButton(String label, String callbackData) {
+        return InlineKeyboardButton.builder()
+                .text(label)
+                .callbackData(callbackData)
+                .build();
+    }
+
+    private void sendSinglePhoto(String channelId, String caption, byte[] imageBytes) {
         InputFile photoFile = new InputFile(new ByteArrayInputStream(imageBytes), "card.jpg");
         SendPhoto sendPhoto = SendPhoto.builder()
                 .chatId(channelId)
@@ -132,31 +183,24 @@ public class TelegramClientImpl implements TelegramClient {
                 .build();
 
         try {
-            return client.execute(sendPhoto);
+            client.execute(sendPhoto);
         } catch (TelegramApiException e) {
             throw new IllegalStateException("Failed to send photo card", e);
         }
     }
 
-    private Message sendMediaGroups(String channelId, String caption, List<byte[]> images) {
+    private void sendMediaGroups(String channelId, String caption, List<byte[]> images) {
         int groupSize = 10;
-        Message firstMessage = null;
 
         for (int offset = 0; offset < images.size(); offset += groupSize) {
             List<byte[]> group = images.subList(offset, Math.min(offset + groupSize, images.size()));
             boolean isFirstGroup = (offset == 0);
 
-            List<Message> sentGroup = sendSingleMediaGroup(channelId, isFirstGroup ? caption : null, group);
-
-            if (isFirstGroup && !sentGroup.isEmpty()) {
-                firstMessage = sentGroup.getFirst();
-            }
+            sendSingleMediaGroup(channelId, isFirstGroup ? caption : null, group);
         }
-
-        return firstMessage;
     }
 
-    private List<Message> sendSingleMediaGroup(String channelId, String caption, List<byte[]> imageGroup) {
+    private void sendSingleMediaGroup(String channelId, String caption, List<byte[]> imageGroup) {
         List<InputMedia> mediaList = new ArrayList<>();
 
         for (int i = 0; i < imageGroup.size(); i++) {
@@ -173,33 +217,9 @@ public class TelegramClientImpl implements TelegramClient {
                 .build();
 
         try {
-            return client.execute(sendMediaGroup);
+            client.execute(sendMediaGroup);
         } catch (TelegramApiException e) {
             throw new IllegalStateException("Failed to send media group", e);
-        }
-    }
-
-    private void publishAudioReply(String channelId, Integer replyToMessageId, byte[] audio) {
-        InputFile audioFile = new InputFile(
-                new ByteArrayInputStream(audio),
-                "daily_deutsch_aussprache.wav"
-        );
-
-        SendAudio sendAudio = SendAudio.builder()
-                .chatId(channelId)
-                .audio(audioFile)
-                .performer("@daily_deutsch_group")
-                .title("Wortschatz")
-                .replyParameters(ReplyParameters.builder()
-                        .messageId(replyToMessageId)
-                        .build())
-                .disableNotification(true)
-                .build();
-
-        try {
-            client.execute(sendAudio);
-        } catch (TelegramApiException e) {
-            throw new IllegalStateException("Failed to send audio reply", e);
         }
     }
 

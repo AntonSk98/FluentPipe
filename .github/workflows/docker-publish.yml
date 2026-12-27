@@ -4,25 +4,76 @@ on:
   push:
     branches:
       - production
+  pull_request:
+    branches:
+      - production
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  build-and-push:
+  # Test and package the application for pull requests and production pushes.
+  test-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      # Check out the commit being validated.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install the JDK required by the Gradle Java toolchain.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+
+      # Cache Gradle dependencies and build data between workflow runs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Run the test suite and create the executable JAR.
+      - name: Test and build application
+        run: ./gradlew test bootJar
+
+      # Pass the JAR to the publishing job; PRs do not publish images.
+      - name: Upload application JAR
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-jar
+          path: build/libs/fluentpipe.jar
+          if-no-files-found: error
+
+  # Build and publish the Docker image only for pushes, after tests succeed.
+  publish:
+    if: github.event_name == 'push'
+    needs: test-and-build
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
 
     steps:
+      # Check out the Dockerfile and image build context.
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Retrieve the JAR created by the test-and-build job.
+      - name: Download application JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: application-jar
+          path: build/libs
+
+      # Set up BuildKit for building and caching the image.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # Authenticate to GHCR with this workflow's token.
       - name: Log in to the Container Registry
         uses: docker/login-action@v3
         with:
@@ -30,20 +81,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/production' }}
-
+      # Build the runtime image and push its latest tag to GHCR.
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max

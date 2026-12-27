@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Defines commands and their callbacks.
@@ -14,20 +15,19 @@ import java.util.Objects;
 public record CommandProperties(List<CommandMapping> commands) {
 
     /**
-     * Finds a callback key that is held by the passed command key.
+     * Finds an optional callback key for the passed command key.
      *
      * @param activeCommand active command key
-     * @return callback key
+     * @return callback key, if the command declares one
      */
-    public String requireCallbackFor(String activeCommand) {
+    public Optional<String> findCallbackFor(String activeCommand) {
         Objects.requireNonNull(activeCommand);
-
 
         return commands.stream()
                 .filter(command -> activeCommand.equals(command.command()))
                 .map(CommandMapping::callback)
-                .findFirst()
-                .orElseThrow();
+                .filter(Objects::nonNull)
+                .findFirst();
     }
 
     /**

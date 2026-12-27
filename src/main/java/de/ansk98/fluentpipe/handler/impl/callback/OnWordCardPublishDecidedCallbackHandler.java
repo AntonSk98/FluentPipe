@@ -2,20 +2,16 @@ package de.ansk98.fluentpipe.handler.impl.callback;
 
 import de.ansk98.fluentpipe.handler.api.callback.CallbackContext;
 import de.ansk98.fluentpipe.handler.api.callback.StatefulCallbackHandler;
-import de.ansk98.fluentpipe.service.api.AiClient;
 import de.ansk98.fluentpipe.service.api.ConversationContextService;
 import de.ansk98.fluentpipe.service.api.TelegramClient;
 import de.ansk98.fluentpipe.service.api.WordCardService;
-import de.ansk98.fluentpipe.service.api.commands.PublishWordCardWithAudioCommand;
+import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.dto.WordCardDto;
-import de.ansk98.fluentpipe.service.api.dto.WordDto;
 import de.ansk98.fluentpipe.service.impl.WordCardRenderer;
 import de.ansk98.fluentpipe.service.impl.pipe.WordCardImages;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.util.stream.Collectors;
 
 /**
  * Callback when the user decided whether to publish the active word card.
@@ -30,7 +26,6 @@ public class OnWordCardPublishDecidedCallbackHandler extends StatefulCallbackHan
     private final WordCardRenderer wordCardRenderer;
     private final WordCardService wordCardService;
     private final TelegramClient telegramClient;
-    private final AiClient aiClient;
 
     @Value("${telegram.channel-id}")
     private String groupChannelId;
@@ -42,18 +37,15 @@ public class OnWordCardPublishDecidedCallbackHandler extends StatefulCallbackHan
      * @param wordCardRenderer           See {@link WordCardRenderer}
      * @param wordCardService            See {@link WordCardService}
      * @param telegramClient             See {@link TelegramClient}
-     * @param aiClient                   See {@link AiClient}
      */
     protected OnWordCardPublishDecidedCallbackHandler(ConversationContextService conversationContextService,
                                                       WordCardRenderer wordCardRenderer,
                                                       WordCardService wordCardService,
-                                                      TelegramClient telegramClient,
-                                                      AiClient aiClient) {
+                                                      TelegramClient telegramClient) {
         super(conversationContextService);
         this.wordCardRenderer = wordCardRenderer;
         this.wordCardService = wordCardService;
         this.telegramClient = telegramClient;
-        this.aiClient = aiClient;
     }
 
     @Override
@@ -71,9 +63,7 @@ public class OnWordCardPublishDecidedCallbackHandler extends StatefulCallbackHan
         }
 
         WordCardImages wordCardImages = wordCardRenderer.renderWordCardAsImages(card);
-        byte[] wordCardAudio = aiClient.synthesizeWordCardAudio(card.words().stream().map(WordDto::word).collect(Collectors.toList()));
-
-        telegramClient.publishWordCardWithAudio(new PublishWordCardWithAudioCommand(groupChannelId, "#WortschatzDesTages", wordCardAudio, wordCardImages.images()));
+        telegramClient.sendImagesWithCaption(new SendImagesWithCaptionCommand(groupChannelId, "#WortschatzDesTages", wordCardImages.images()));
         wordCardService.publishWordCard(context.ownerId());
         telegramClient.sendMessage(new SendMessageCommand(context.channelId(), "Deine Wortschatzkarte wurde veröffentlicht! 🎉"));
     }

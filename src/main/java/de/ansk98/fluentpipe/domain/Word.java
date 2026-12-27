@@ -2,6 +2,7 @@ package de.ansk98.fluentpipe.domain;
 
 import jakarta.persistence.*;
 
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -28,6 +29,9 @@ public class Word {
     @Enumerated(EnumType.STRING)
     private WordFrequency frequency;
 
+    @Enumerated(EnumType.STRING)
+    private PartOfSpeech partOfSpeech;
+
     /** An example sentence using the word in the target language. */
     private String example;
 
@@ -48,6 +52,7 @@ public class Word {
      * @param translation        the translation of the word
      * @param meaning            words meaning
      * @param frequency          the usage frequency level
+     * @param partOfSpeech       the grammatical category
      * @param example            an example sentence using the word
      * @param exampleTranslation the translation of the example sentence
      * @return a new {@link Word} instance
@@ -56,6 +61,7 @@ public class Word {
                                String translation,
                                String meaning,
                                WordFrequency frequency,
+                               PartOfSpeech partOfSpeech,
                                String example,
                                String exampleTranslation) {
         Word wordEntity = new Word();
@@ -63,6 +69,7 @@ public class Word {
         wordEntity.translation = translation;
         wordEntity.meaning = meaning;
         wordEntity.frequency = frequency;
+        wordEntity.partOfSpeech = Objects.requireNonNull(partOfSpeech, "partOfSpeech");
         wordEntity.example = example;
         wordEntity.exampleTranslation = exampleTranslation;
         return wordEntity;
@@ -111,6 +118,11 @@ public class Word {
      */
     public WordFrequency getFrequency() {
         return frequency;
+    }
+
+    /** @return the grammatical category, or null until backfilled */
+    public PartOfSpeech getPartOfSpeech() {
+        return partOfSpeech;
     }
 
     /**

@@ -1,6 +1,5 @@
 package de.ansk98.fluentpipe.service.api;
 
-import java.util.Collection;
 import java.util.Map;
 
 /**
@@ -21,12 +20,4 @@ public interface AiClient {
      * @return the parsed response object mapped to type {@code T}
      */
     <T> T execute(String template, Map<String, String> variables, Class<T> responseType);
-
-    /**
-     * Synthesizes the given words as a single audio, separated by natural pauses.
-     *
-     * @param words the words to speak
-     * @return the audio binary
-     */
-    byte[] synthesizeWordCardAudio(Collection<String> words);
 }

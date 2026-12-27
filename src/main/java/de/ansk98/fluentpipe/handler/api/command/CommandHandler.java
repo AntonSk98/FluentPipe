@@ -9,7 +9,7 @@ package de.ansk98.fluentpipe.handler.api.command;
  * <p>
  * A command is either one-shot or stateful. A one-shot command (e.g. {@code /active_word_card})
  * completes entirely within {@link #handle(Command)}. A stateful command (see
- * {@link de.ansk98.fluentpipe.handler.api.command.StatefulCommandHandler}, e.g. {@code /add_term})
+ * {@link de.ansk98.fluentpipe.handler.api.command.StatefulCommandHandler})
  * instead asks the user for additional input, records an active state, and is finished later by the
  * matching {@link de.ansk98.fluentpipe.handler.api.callback.CallbackHandler} once the user replies.
  *

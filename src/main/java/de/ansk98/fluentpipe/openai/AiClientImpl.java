@@ -4,13 +4,9 @@ import de.ansk98.fluentpipe.config.AiPromptProperties;
 import de.ansk98.fluentpipe.service.api.AiClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.openai.OpenAiAudioSpeechModel;
 import org.springframework.stereotype.Service;
 
-import javax.sound.sampled.AudioFormat;
-import java.util.Collection;
 import java.util.Map;
 
 /**
@@ -23,28 +19,15 @@ public class AiClientImpl implements AiClient {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AiClientImpl.class);
 
-    /**
-     * Pause between two spoken words in seconds.
-     */
-    private static final double WORD_PAUSE_SECONDS = 1.0;
-
-    /**
-     * Target PCM format used to combine the synthesized words into a single audio.
-     */
-    private static final AudioFormat TARGET_FORMAT = new AudioFormat(44_100f, 16, 1, true, false);
-
     private final ChatClient chatClient;
-    private final OpenAiAudioSpeechModel audioSpeechModel;
 
     /**
      * Constructor.
      *
      * @param chatClientBuilder the chat client builder
-     * @param audioSpeechModel  the model used to synthesize the German words
      */
-    public AiClientImpl(ChatClient.Builder chatClientBuilder, OpenAiAudioSpeechModel audioSpeechModel) {
+    public AiClientImpl(ChatClient.Builder chatClientBuilder) {
         this.chatClient = chatClientBuilder.build();
-        this.audioSpeechModel = audioSpeechModel;
     }
 
     @Override
@@ -56,16 +39,5 @@ public class AiClientImpl implements AiClient {
             LOGGER.error("Failed to execute AI prompt", e);
             throw e;
         }
-    }
-
-    @Override
-    public byte[] synthesizeWordCardAudio(Collection<String> words) {
-        // Joining words with a period and space creates natural pauses between list items
-        String promptText = String.join(". ", words) + ".";
-
-        // Spring AI automatically injects options defined in application.properties
-        return audioSpeechModel.call(new TextToSpeechPrompt(promptText))
-                .getResult()
-                .getOutput();
     }
 }
