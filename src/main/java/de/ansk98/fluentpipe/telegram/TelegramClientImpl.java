@@ -101,7 +101,7 @@ public class TelegramClientImpl implements TelegramClient {
         String text = escapeHtml(command.question())
                 + "\n\n✅ <b>" + escapeHtml(command.correctAnswer()) + "</b>";
         if (command.detail() != null && !command.detail().isBlank()) {
-            text += "\n<i>" + escapeHtml(command.detail()) + "</i>";
+            text += "\n\n<i>" + escapeHtml(command.detail()) + "</i>";
         }
         EditMessageText request = EditMessageText.builder()
                 .chatId(command.channelId())

@@ -18,7 +18,7 @@ import java.time.Duration;
 public class ConversationStateStore {
 
     private final Cache<String, String> activeCommands = Caffeine.newBuilder()
-            .expireAfterWrite(Duration.ofMinutes(1))
+            .expireAfterWrite(Duration.ofMinutes(5))
             .build();
 
     /**
