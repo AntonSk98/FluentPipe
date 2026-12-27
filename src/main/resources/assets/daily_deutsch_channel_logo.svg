@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Daily Deutsch channel logo</title>
+  <circle cx="256" cy="256" r="256" fill="#357C78"/>
+  <path d="M256 363c-43-31-94-47-154-47V174c61 0 112 17 154 51 42-34 93-51 154-51v142c-60 0-111 16-154 47Z" fill="#fff"/>
+  <path d="M256 225v138" fill="none" stroke="#357C78" stroke-linecap="round" stroke-width="10"/>
+  <path d="M128 209c36 3 68 14 96 31m-96-2c28 3 53 10 76 21m160-52c-22 4-42 10-60 19" fill="none" stroke="#B8D9D4" stroke-linecap="round" stroke-width="9"/>
+  <path d="M302 263h54" stroke="#222" stroke-linecap="round" stroke-width="12"/>
+  <path d="M302 285h54" stroke="#D84B45" stroke-linecap="round" stroke-width="12"/>
+  <path d="M302 307h54" stroke="#E0B14A" stroke-linecap="round" stroke-width="12"/>
+</svg>

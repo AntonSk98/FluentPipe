@@ -5,7 +5,9 @@ import de.ansk98.fluentpipe.service.api.AiClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.exc.StreamReadException;
 
 import java.util.Map;
 
@@ -31,6 +33,7 @@ public class AiClientImpl implements AiClient {
     }
 
     @Override
+    @Retryable(includes = StreamReadException.class, maxRetries = 2)
     public <T> T execute(String template, Map<String, String> variables, Class<T> responseType) {
         try {
             String prompt = AiPromptProperties.resolve(template, variables);

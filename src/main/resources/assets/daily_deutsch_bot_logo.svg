@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Daily Deutsch bot logo</title>
+  <circle cx="256" cy="256" r="256" fill="#357C78"/>
+  <path d="M256 363c-43-31-94-47-154-47V174c61 0 112 17 154 51 42-34 93-51 154-51v142c-60 0-111 16-154 47Z" fill="#fff"/>
+  <path d="M256 225v138" fill="none" stroke="#357C78" stroke-linecap="round" stroke-width="10"/>
+  <path d="M364 207c-22 4-42 10-60 19" fill="none" stroke="#B8D9D4" stroke-linecap="round" stroke-width="9"/>
+  <path d="M302 263h54" stroke="#222" stroke-linecap="round" stroke-width="12"/>
+  <path d="M302 285h54" stroke="#D84B45" stroke-linecap="round" stroke-width="12"/>
+  <path d="M302 307h54" stroke="#E0B14A" stroke-linecap="round" stroke-width="12"/>
+  <path d="M184 224v13" fill="none" stroke="#357C78" stroke-linecap="round" stroke-width="7"/>
+  <circle cx="184" cy="217" r="7" fill="#E0B14A"/>
+  <rect x="147" y="237" width="74" height="69" rx="23" fill="#357C78"/>
+  <circle cx="169" cy="264" r="5" fill="#fff"/>
+  <circle cx="199" cy="264" r="5" fill="#fff"/>
+  <path d="M168 281c5 6 10 9 16 9s11-3 16-9" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
+</svg>
