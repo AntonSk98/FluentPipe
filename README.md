@@ -1,15 +1,11 @@
 # FluentPipe
 
-**A Telegram bot that turns vocabulary into a daily German-learning ritual.**
+**Your German vocabulary companion on Telegram.**
 
-FluentPipe is your personal language-learning publisher. It picks a topic, builds a themed
-vocabulary card, explains every word, turns the card into shareable images, and posts them into
-your Telegram channel, automatically or whenever you feel like publishing.
+FluentPipe turns words into illustrated vocabulary cards, shares them with your channel, and helps
+you practise with quick quizzes.
 
-No spreadsheets, no copy-pasting, no "I'll do it later". Just open Telegram and learn.
-
-**See it live: [join Daily Deutsch on Telegram](https://t.me/daily_deutsch_group)**, the channel
-where FluentPipe publishes its cards every day.
+**See it in action:** [Daily Deutsch on Telegram](https://t.me/daily_deutsch_group).
 
 ![Java](https://img.shields.io/badge/Java-powered-orange)
 ![Spring](https://img.shields.io/badge/Spring-Boot-6DB33F)
@@ -17,72 +13,57 @@ where FluentPipe publishes its cards every day.
 ![Image](https://img.shields.io/badge/ghcr.io-antonsk98%2Ffluentpipe-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
-## What you get
+## Features
 
-- **A fresh card, ready to consume.** Every entry comes with its translation, a short definition, a
-  usage-frequency rating and an example sentence in context, not just a bare word list.
-- **Beautiful output, not plain text.** Cards are rendered as polished images that look great on
-  mobile and can be forwarded or saved by your audience.
-- **Fully automated.** The bot publishes on its own schedule, so consistency happens even on busy
-  days.
-- **Curate your own cards.** Add, remove, preview and publish vocabulary through simple bot
-  commands, and keep cards unpublished until you are happy with them.
-- **News on the side.** Curated RSS feeds are streamed into the same chat, formatted and ready to
-  read.
-- **Persistent vocabulary.** Word cards survive restarts and redeploys.
-
-## Who it is for
-
-Language learners who want a steady stream of practical German, teachers and community owners who
-run a learning channel, and tinkerers who like seeing AI, automation and a well-designed pipeline in
-one project.
-
-## How it works
-
-```text
-You (Telegram) ──> FluentPipe ──> AI analysis ──> card images ──> your channel
-                        │
-                        └────────> curated RSS news ──> formatted posts
-```
-
-The bot listens for commands and words sent by its owner. Each regular text message is analyzed as a
-word or short phrase and added to the active card. Words are analyzed by an LLM, rendered through an
-HTML-to-PDF-to-image pipeline. Scheduled jobs publish cards without
-any interaction, while the RSS side polls configured feeds and posts new articles with a link back
-to the source.
+- **Build vocabulary:** Send a word or phrase to add its translation, definition and example to a card.
+- **Share cards:** Preview and publish cards as images, or let the bot publish themed cards on a schedule.
+- **Practise:** Answer quick quizzes that bring challenging words back more often.
+- **Keep up:** Share articles from curated RSS feeds in your channel.
+- **Pick up where you left off:** Cards and learning progress survive restarts.
 
 ## Commands
 
 Only the configured owner can interact with the bot; everyone else is ignored.
 
-| Command | What happens |
+| Command | Action |
 | --- | --- |
-| `/cancel` | Cancels a pending interaction without changing your word card. |
-| Send a word or short phrase | Analyzes it and adds it to your active card. |
-| `/remove_term` | Shows the current card and asks which entry to delete. |
-| `/active_word_card` | Prints the active card as text. |
-| `/preview_word_card` | Renders the active card and posts the images, without publishing. |
-| `/publish_word_card` | Asks for confirmation, then publishes the card images to your channel and marks it as published. |
-| `/purge_word_card` | Deletes the active, unpublished card. |
+| `/cancel` | Stop the current interaction. |
+| Send a word or phrase | Analyze it and add it to your active card. |
+| `/remove_term` | Remove a word from your active card. |
+| `/active_word_card` | Show your active card. |
+| `/preview_word_card` | Preview your card as images. |
+| `/publish_word_card` | Confirm and publish your card. |
+| `/purge_word_card` | Delete your unpublished card. |
+| `/context` | Choose the meaning of a German word in a sentence. |
+| `/translate` | Choose the German word for an English translation. |
 
-New flows are declared in configuration rather than hard-coded into the dispatcher, so the command
-set can grow without rewriting the bot core.
+Quizzes use your published cards and published AI-generated cards and need four words with examples.
+Pick A–D to keep going or `/cancel` to stop; sessions also end after one minute of inactivity or a
+restart.
+
+Each card entry has separate progress for each mode. Correct answers raise its level, mistakes lower
+it, and a daily job lowers it after every 30 days without practice, including time offline. A review
+resets the timer—even if a reduction is due before the next job. The maximum level means learned, but the
+word can still appear.
+
+Some translations may have more than one reasonable answer. Answered buttons are removed when
+possible, but an old button may still work during a later quiz in the same mode.
 
 ## Quick start with Docker
 
-You will need Docker, a Telegram bot token from [@BotFather](https://t.me/BotFather), an OpenAI API
-key, and a channel where the bot is allowed to post media.
+You need Docker, a bot token from [@BotFather](https://t.me/BotFather), an OpenAI API key, and a
+Telegram channel where the bot can post.
 
 ```bash
 git clone https://github.com/AntonSk98/FluentPipe.git
 cd FluentPipe
 ```
 
-Create a `.env` file with your own values:
+Create a `.env` file:
 
 ```bash
 cat > .env <<'EOF'
-SPRING_DATASOURCE_URL=<your SQLite JDBC URL>
+SPRING_DATASOURCE_URL=jdbc:sqlite:/data/fluentpipe.db
 SPRING_AI_OPENAI_API_KEY=<your OpenAI key>
 TELEGRAM_BOT_TOKEN=<your bot token>
 TELEGRAM_CHANNEL_ID=<your target channel>
@@ -90,37 +71,26 @@ TELEGRAM_OWNER_ID=<your numeric Telegram id>
 EOF
 ```
 
-Then start the bot:
+Pull the image and start the bot:
 
 ```bash
+docker pull ghcr.io/antonsk98/fluentpipe:latest
+docker tag ghcr.io/antonsk98/fluentpipe:latest fluentpipe:latest
 docker compose up -d
 docker compose logs -f
 ```
 
-Keep secrets in `.env` (it is git-ignored) and reference the file from compose instead of inlining
-tokens:
+The included Compose file reads `.env` and stores the database in a Docker volume. Keep secrets
+in `.env`, which is git-ignored.
 
-```yaml
-services:
-  fluentpipe:
-    image: ghcr.io/antonsk98/fluentpipe:latest
-    env_file: .env
-    volumes:
-      - fluentpipe-data:/data
-    restart: unless-stopped
-
-volumes:
-  fluentpipe-data:
-```
-
-Build the image locally instead of pulling it:
+To build the image locally instead, install the JDK specified in `build.gradle` and run:
 
 ```bash
 ./gradlew bootJar
 docker build -t fluentpipe:latest .
 ```
 
-Useful lifecycle commands:
+Useful commands:
 
 ```bash
 docker compose stop          # stop, keep state
@@ -128,21 +98,19 @@ docker compose down          # remove container/network, keep the data volume
 docker compose down -v       # also delete persisted state
 ```
 
-> Run exactly one instance per bot token. Two pollers cause Telegram `409 Conflict` errors.
+> Run one instance per bot token; multiple pollers cause Telegram `409 Conflict` errors.
 
 ## Run locally
 
-Install the JDK version required by the Gradle toolchain (see `build.gradle`). Docker is only needed
-if you want to build the container.
-
-Create a `.env` as above, then export it, since Spring Boot does not read `.env` on its own:
+Install the JDK specified in `build.gradle`. Create `.env` as above, but use a SQLite path
+accessible on your machine, then export it before starting:
 
 ```bash
 set -a; . ./.env; set +a
 ./gradlew bootRun
 ```
 
-Other useful tasks:
+Other tasks:
 
 ```bash
 ./gradlew test        # offline integration tests; no credentials or network required
@@ -150,12 +118,11 @@ Other useful tasks:
 ./gradlew clean build
 ```
 
-Tests use their own overrides in `src/test/resources/application.properties` and an importable test
-configuration that mocks Telegram, so the suite stays fast and independent of external services.
+Tests use `src/test/resources/application.properties` and mock Telegram.
 
 ## Configuration
 
-Required values come from the environment; there are no production defaults.
+Set these required environment variables:
 
 | Variable | Purpose |
 | --- | --- |
@@ -172,50 +139,21 @@ Optional feature toggles (all enabled by default):
 | `fluentpipe.telegram.enabled=false` | Skip Telegram polling and client beans |
 | `fluentpipe.news.enabled=false` | Skip RSS flows and bootstrapping |
 
-Models, prompts, schedules, feeds and channel settings live in `application.yml` and can be
-overridden the usual Spring way, for example through environment variables. Nothing is tied to a
-specific provider model or cadence. Change the configuration, not the code.
+Configure models, prompts, schedules and feeds in `application.yml`, or override them with Spring
+environment variables.
 
-`fluentpipe.timezone` sets the JVM default timezone at startup, so scheduling and all generated
-content share the same clock regardless of the container's default UTC.
+`fluentpipe.timezone` sets the JVM timezone used by schedules and generated content.
 
-## Under the hood (for geeks)
+## Under the hood
 
-- **Spring Boot + Spring AI** for the orchestration and LLM integration
-- **Spring Integration feed adapters** for RSS ingestion, with in-memory feed history
-- **Telegram Bots long polling** for updates and publishing
-- **SQLite + Spring Data JPA + Flyway** for word cards and schema migrations
-- **Thymeleaf + openhtmltopdf + PDFBox** to render HTML to PDF to PNG images
-- **Docker multi-stage build** with a slim JRE runtime, non-root user and a persistent `/data` volume
+FluentPipe uses Spring Boot and Spring AI, Telegram long polling, SQLite with JPA and Flyway, and
+Thymeleaf with openhtmltopdf and PDFBox for rendering. RSS feed history is kept in memory.
 
-Exact dependency versions are declared in `build.gradle`.
-
-```text
-src/main/java/de/ansk98/fluentpipe
-├── config/        configuration properties, template engine
-├── domain/        JPA entities
-├── handler/       command/callback SPI, implementations, access filter
-├── openai/        AI chat adapter
-├── repository/    Spring Data repositories
-├── service/       word card service, renderer, RSS bootstrap, document pipes
-├── telegram/      long-polling bot, client, mapping utilities
-└── FluentPipeApplication.java
-src/main/resources
-├── application.yml
-├── db/migration/  Flyway schema
-├── fonts/         fonts embedded into rendered cards
-└── templates/     word card template
-```
-
-## Container image
-
-CI publishes `ghcr.io/antonsk98/fluentpipe:latest` on every push to the `production` branch. The
-container runs as a non-root user. Mount `/data` and use a SQLite JDBC URL pointing there
-to persist word cards. RSS history needs no directory or volume.
+CI publishes `ghcr.io/antonsk98/fluentpipe:latest` from the `production` branch. The container runs
+as a non-root user; mount `/data` and point the SQLite URL there to persist your cards.
 
 ## License
 
 Copyright 2027 AntonSk98.
 
-Licensed under the [Apache License, Version 2.0](LICENSE). You may not use this project except in
-compliance with the License. See the [LICENSE](LICENSE) file for the full text.
+Licensed under the [Apache License, Version 2.0](LICENSE).

@@ -13,6 +13,8 @@ spring.flyway.baseline-version: 0
 
 fluentpipe:
   timezone: Europe/Berlin
+  word-progress:
+    inactivity-adjustment-cron: "0 0 0 * * *"
   ai-word-card:
     cron: 0 0 19 * * *
     word-count: 7
@@ -85,6 +87,8 @@ commands:
   - command: /publish_word_card
     callback: /on_word_card_publish_decided
   - command: /purge_word_card
+  - command: /context
+  - command: /translate
 
 
 news:

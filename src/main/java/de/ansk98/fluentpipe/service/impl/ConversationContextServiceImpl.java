@@ -47,7 +47,7 @@ public class ConversationContextServiceImpl implements ConversationContextServic
     @Override
     public Optional<String> fetchCallbackForActiveCommand(String ownerId) {
         return fetchActiveCommand(ownerId)
-                .map(commandProperties::requireCallbackFor);
+                .flatMap(commandProperties::findCallbackFor);
     }
 
     @Override

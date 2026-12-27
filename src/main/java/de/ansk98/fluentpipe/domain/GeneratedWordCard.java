@@ -8,7 +8,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -32,7 +32,7 @@ public class GeneratedWordCard {
     private WordCard wordCard;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     /**
      * JPA no-arg constructor.
@@ -42,7 +42,7 @@ public class GeneratedWordCard {
     }
 
     /**
-     * Creates a generation record with the current local date and time.
+     * Creates a generation record with the current time.
      *
      * @param inspirationWord word used as inspiration
      * @param wordCard        generated word card
@@ -52,7 +52,7 @@ public class GeneratedWordCard {
         GeneratedWordCard record = new GeneratedWordCard();
         record.inspirationWord = inspirationWord;
         record.wordCard = wordCard;
-        record.createdAt = LocalDateTime.now();
+        record.createdAt = Instant.now();
         return record;
     }
 
@@ -88,7 +88,7 @@ public class GeneratedWordCard {
      *
      * @return creation date and time
      */
-    public LocalDateTime getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 }

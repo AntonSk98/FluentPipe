@@ -4,11 +4,14 @@ import de.ansk98.fluentpipe.service.api.TelegramClient;
 import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendNewsFeedCommand;
+import de.ansk98.fluentpipe.service.api.commands.SendQuizQuestionCommand;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMediaGroup;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.api.objects.media.InputMedia;
 import org.telegram.telegrambots.meta.api.objects.media.InputMediaPhoto;
@@ -52,6 +55,57 @@ public class TelegramClientImpl implements TelegramClient {
     public void sendMessage(SendMessageCommand sendMessageCommand) {
         SendMessage sendMessage = new SendMessage(sendMessageCommand.channelId(), sendMessageCommand.message());
         execute(sendMessage);
+    }
+
+    @Override
+    public void sendQuizQuestion(SendQuizQuestionCommand command) {
+        String questionText = command.question()
+                + "\n\nA. " + command.optionA().text()
+                + "\n\nB. " + command.optionB().text()
+                + "\n\nC. " + command.optionC().text()
+                + "\n\nD. " + command.optionD().text();
+        InlineKeyboardRow answerButtons = new InlineKeyboardRow(
+                createAnswerButton("A", command.optionA().callbackData()),
+                createAnswerButton("B", command.optionB().callbackData()),
+                createAnswerButton("C", command.optionC().callbackData()),
+                createAnswerButton("D", command.optionD().callbackData()));
+        InlineKeyboardMarkup answerKeyboard = InlineKeyboardMarkup.builder()
+                .keyboardRow(answerButtons)
+                .build();
+        SendMessage quizMessage = SendMessage.builder()
+                .chatId(command.channelId())
+                .text(questionText)
+                .replyMarkup(answerKeyboard)
+                .build();
+        execute(quizMessage);
+    }
+
+    @Override
+    public void answerQuizCallback(String callbackQueryId, String message) {
+        if (message == null) {
+            throw new IllegalStateException("Callback answer message must not be null");
+        }
+        AnswerCallbackQuery request = new AnswerCallbackQuery(callbackQueryId);
+        request.setText(message);
+        try {
+            client.execute(request);
+        } catch (TelegramApiException e) {
+            throw new IllegalStateException("Failed to acknowledge inline callback", e);
+        }
+    }
+
+    @Override
+    public void removeQuizKeyboard(String channelId, int messageId) {
+        EditMessageReplyMarkup request = EditMessageReplyMarkup.builder()
+                .chatId(channelId)
+                .messageId(messageId)
+                .replyMarkup(InlineKeyboardMarkup.builder().keyboard(List.of()).build())
+                .build();
+        try {
+            client.execute(request);
+        } catch (TelegramApiException e) {
+            throw new IllegalStateException("Failed to remove inline keyboard", e);
+        }
     }
 
     @Override
@@ -105,11 +159,19 @@ public class TelegramClientImpl implements TelegramClient {
         if (images.isEmpty()) {
             return;
         }
+
         if (images.size() == 1) {
             sendSinglePhoto(channelId, caption, images.getFirst());
         } else {
             sendMediaGroups(channelId, caption, images);
         }
+    }
+
+    private static InlineKeyboardButton createAnswerButton(String label, String callbackData) {
+        return InlineKeyboardButton.builder()
+                .text(label)
+                .callbackData(callbackData)
+                .build();
     }
 
     private void sendSinglePhoto(String channelId, String caption, byte[] imageBytes) {

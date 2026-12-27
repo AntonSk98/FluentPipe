@@ -20,7 +20,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -35,7 +36,7 @@ public class AiWordCardPublisher {
     @Value("${telegram.channel-id}")
     private String groupChannelId;
 
-    private static final String AI_OWNER_ID = "ai";
+    static final String AI_OWNER_ID = "ai";
 
     private final AiWordCardGenerator aiWordCardGenerator;
     private final TelegramClient telegramClient;
@@ -113,7 +114,7 @@ public class AiWordCardPublisher {
     }
 
     private Word selectInspirationWord() {
-        LocalDateTime cutoff = LocalDateTime.now().minusDays(180);
+        Instant cutoff = Instant.now().minus(180, ChronoUnit.DAYS);
         long eligibleWordCount = wordRepository.countEligibleInspirationWords(cutoff);
         if (eligibleWordCount == 0) {
             return null;

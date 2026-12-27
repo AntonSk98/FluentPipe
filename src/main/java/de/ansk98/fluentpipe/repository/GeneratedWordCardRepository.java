@@ -3,7 +3,7 @@ package de.ansk98.fluentpipe.repository;
 import de.ansk98.fluentpipe.domain.GeneratedWordCard;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,5 +20,5 @@ public interface GeneratedWordCardRepository extends JpaRepository<GeneratedWord
      * @param createdAt inclusive lower bound for the creation time
      * @return matching generation records
      */
-    List<GeneratedWordCard> findByCreatedAtGreaterThanEqual(LocalDateTime createdAt);
+    List<GeneratedWordCard> findByCreatedAtGreaterThanEqual(Instant createdAt);
 }

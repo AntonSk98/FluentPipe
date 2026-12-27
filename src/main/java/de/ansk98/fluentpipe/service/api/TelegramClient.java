@@ -3,6 +3,7 @@ package de.ansk98.fluentpipe.service.api;
 import de.ansk98.fluentpipe.service.api.commands.SendImagesWithCaptionCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendMessageCommand;
 import de.ansk98.fluentpipe.service.api.commands.SendNewsFeedCommand;
+import de.ansk98.fluentpipe.service.api.commands.SendQuizQuestionCommand;
 
 /**
  * Defines a technology-agnostic client abstraction for sending messages,
@@ -40,4 +41,29 @@ public interface TelegramClient {
      * @param sendNewsFeedCommand command
      */
     void sendNewsFeed(SendNewsFeedCommand sendNewsFeedCommand);
+
+    /**
+     * Sends a question with four inline answer buttons.
+     *
+     * @param command question and its four answer options
+     * @throws IllegalStateException if Telegram rejects the request
+     */
+    void sendQuizQuestion(SendQuizQuestionCommand command);
+
+    /**
+     * Acknowledges a quiz answer button press.
+     *
+     * @param callbackQueryId Telegram callback query id
+     * @param message feedback shown to the user
+     * @throws IllegalStateException if the message is null or Telegram rejects the request
+     */
+    void answerQuizCallback(String callbackQueryId, String message);
+
+    /**
+     * Removes the quiz answer buttons from a message.
+     *
+     * @param channelId chat containing the message
+     * @param messageId message id
+     */
+    void removeQuizKeyboard(String channelId, int messageId);
 }
